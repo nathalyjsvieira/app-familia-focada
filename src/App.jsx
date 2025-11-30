@@ -1,28 +1,28 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { initializeApp } from 'firebase/app';
 import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, query } from 'firebase/firestore';
-import { 
-  CheckCircle, Trophy, Activity, BookOpen, Ban, Apple, Salad, Users, 
-  Droplets, Moon, Lock, LogOut, Camera, Image as ImageIcon, Utensils, 
-  ChevronRight, ChevronLeft, Sparkles, X, Calendar as CalendarIcon 
+import {
+  CheckCircle, Trophy, Activity, BookOpen, Ban, Apple, Salad, Users,
+  Droplets, Moon, Lock, LogOut, Camera, Image as ImageIcon, Utensils,
+  ChevronRight, ChevronLeft, Sparkles, X, Calendar as CalendarIcon
 } from 'lucide-react';
 
 // --- 1. CONFIGURAÇÃO DO FIREBASE ---
-// Mantenha suas chaves aqui
+// IMPORTANTE: Substitua pelas suas chaves do Console do Firebase
 const firebaseConfig = {
-  apiKey: "AIzaSyDix-PBt5Hm2JRjtZvqIfRvhuYgyWjGxLQ",
-  authDomain: "familiafocada.firebaseapp.com",
-  projectId: "familiafocada",
-  storageBucket: "familiafocada.firebasestorage.app",
-  messagingSenderId: "807876162698",
-  appId: "1:807876162698:web:23d04746acc32661642973",
-  measurementId: "G-8TRLZZCEYY"
+  apiKey: "SUA_API_KEY",
+  authDomain: "SEU_PROJETO.firebaseapp.com",
+  projectId: "SEU_PROJECT_ID",
+  storageBucket: "SEU_PROJETO.appspot.com",
+  messagingSenderId: "SEU_ID",
+  appId: "SEU_APP_ID"
 };
 
+// Inicialização segura
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// --- 2. DADOS DOS USUÁRIOS E HÁBITOS ---
+// --- 2. DADOS E CONSTANTES ---
 const USERS = [
   { id: 'samuel', name: 'Samuel', pass: 'samuka', avatar: '👨🏻', color: 'bg-blue-100 text-blue-600' },
   { id: 'isaac', name: 'Isaac', pass: 'poto', avatar: '🧒🏻', color: 'bg-orange-100 text-orange-600' },
@@ -42,7 +42,7 @@ const HABITS = [
   { id: 'sono', label: 'Sono', sub: 'Dormir cedo', icon: Moon, color: 'text-slate-600', bg: 'bg-slate-100' },
 ];
 
-// --- 3. FUNÇÕES UTILITÁRIAS ---
+// --- 3. UTILITÁRIOS ---
 const compressImage = (file) => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -74,9 +74,9 @@ const Toast = ({ message, type = 'success', onClose }) => {
     const timer = setTimeout(onClose, 2500);
     return () => clearTimeout(timer);
   }, [onClose]);
-  
+
   const bgColor = type === 'success' ? 'bg-slate-800' : 'bg-red-500';
-  
+
   return (
     <div className={`fixed top-4 left-1/2 -translate-x-1/2 ${bgColor} text-white px-6 py-3 rounded-full shadow-xl z-50 flex items-center gap-2 animate-fade-in-down transition-all`}>
       {type === 'success' ? <CheckCircle size={16} className="text-emerald-400" /> : <X size={16} />}
@@ -109,7 +109,7 @@ const LoginScreen = ({ onLogin }) => {
             <Users className="text-emerald-600" size={40} />
           </div>
         </div>
-        
+
         <h1 className="text-2xl font-bold text-center mb-1">Família Focada</h1>
         <p className="text-emerald-100 text-center text-sm mb-8">Desafio de Dezembro</p>
 
@@ -121,9 +121,8 @@ const LoginScreen = ({ onLogin }) => {
                 <button
                   key={u.id}
                   onClick={() => { setSelectedUser(u); setError(''); setPassword(''); }}
-                  className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${
-                    selectedUser.id === u.id ? 'bg-white text-emerald-800 scale-105 shadow-md' : 'hover:bg-white/10 text-emerald-100'
-                  }`}
+                  className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${selectedUser.id === u.id ? 'bg-white text-emerald-800 scale-105 shadow-md' : 'hover:bg-white/10 text-emerald-100'
+                    }`}
                 >
                   <span className="text-2xl">{u.avatar}</span>
                   <span className="text-[10px] font-bold">{u.name}</span>
@@ -164,8 +163,8 @@ const CalendarModal = ({ isOpen, onClose, history, onSelectDate, currentSelected
     const year = 2025;
     const month = 11; // Dezembro
     const date = new Date(year, month, 1);
-    const startDay = date.getDay(); 
-    
+    const startDay = date.getDay();
+
     for (let i = 0; i < startDay; i++) days.push(null);
     while (date.getMonth() === month) {
       days.push(new Date(date));
@@ -224,7 +223,7 @@ const CalendarModal = ({ isOpen, onClose, history, onSelectDate, currentSelected
             );
           })}
         </div>
-        
+
         <div className="mt-6 flex justify-between items-center text-xs text-slate-400 px-2">
           <div className="flex items-center gap-1"><div className="w-2 h-2 bg-emerald-500 rounded-full"></div> Check-in feito</div>
           <div className="flex items-center gap-1"><div className="w-2 h-2 bg-slate-800 rounded-full"></div> Visualizando</div>
@@ -249,7 +248,7 @@ export default function App() {
   const [isUploading, setIsUploading] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const fileInputRef = useRef(null);
-  
+
   const [menu, setMenu] = useState({
     segunda: { cafe: '', almoco: '', jantar: '' },
     terca: { cafe: '', almoco: '', jantar: '' },
@@ -270,7 +269,7 @@ export default function App() {
       }
     });
 
-    const qPhotos = query(collection(db, 'family_photos_v2')); 
+    const qPhotos = query(collection(db, 'family_photos_v2'));
     const unsubPhotos = onSnapshot(qPhotos, (snapshot) => {
       const photoList = [];
       snapshot.forEach(doc => photoList.push({ id: doc.id, ...doc.data() }));
@@ -298,15 +297,15 @@ export default function App() {
     const [day, month, year] = todayKey.split('/').map(Number);
     const viewDate = new Date(year, month - 1, day);
     const realDate = new Date();
-    
-    viewDate.setHours(0,0,0,0);
+
+    viewDate.setHours(0, 0, 0, 0);
     const yesterday = new Date();
     yesterday.setDate(realDate.getDate() - 1);
-    yesterday.setHours(0,0,0,0);
+    yesterday.setHours(0, 0, 0, 0);
 
     if (todayKey === today) return 'Hoje';
     if (viewDate.getTime() === yesterday.getTime()) return 'Ontem';
-    return todayKey.substring(0, 5); 
+    return todayKey.substring(0, 5);
   };
 
   const isToday = todayKey === formatDateKey(new Date());
@@ -330,28 +329,24 @@ export default function App() {
     }
   };
 
-  // --- CORREÇÃO IMPORTANTE AQUI ---
   const toggleHabit = (habitId) => {
     const userHistory = allData[currentUser.id]?.history || {};
     const todayData = userHistory[todayKey] || {};
-    
-    // Inverte o estado
+
     const isDone = !!todayData[habitId];
-    const newState = !isDone; 
-    
-    // CORREÇÃO: Não deletamos a chave, apenas setamos como false.
-    // Isso garante que o 'merge' do Firestore sobrescreva o valor antigo.
+    const newState = !isDone;
+
     const newDayData = { ...todayData, [habitId]: newState };
-    // LINHA REMOVIDA: if (!newState) delete newDayData[habitId];
-    
+    // Não deletamos a chave, apenas setamos como false para garantir a sincronia
+
     const newHistory = { ...userHistory, [todayKey]: newDayData };
-    
+
     saveData(newHistory, 'history');
-    
+
     if (newState) {
       showToast("Hábito concluído!", 'success');
     } else {
-      showToast("Check-in desfeito", 'error'); 
+      showToast("Check-in desfeito", 'error');
     }
   };
 
@@ -418,8 +413,8 @@ export default function App() {
           </div>
           <div className="h-3 bg-black/20 rounded-full overflow-hidden backdrop-blur-sm"><div className="h-full bg-white transition-all duration-1000 ease-out shadow-[0_0_10px_rgba(255,255,255,0.5)]" style={{ width: `${progress}%` }} /></div>
           <div className="flex justify-between items-end mt-2">
-             <p className="text-xs text-emerald-100">{myDoneCount} de {HABITS.length} hábitos concluídos</p>
-             {!isToday && <button onClick={() => setTodayKey(formatDateKey(new Date()))} className="text-[10px] bg-white text-emerald-800 px-2 py-1 rounded-full font-bold shadow-sm hover:scale-105 transition-transform">Voltar para Hoje</button>}
+            <p className="text-xs text-emerald-100">{myDoneCount} de {HABITS.length} hábitos concluídos</p>
+            {!isToday && <button onClick={() => setTodayKey(formatDateKey(new Date()))} className="text-[10px] bg-white text-emerald-800 px-2 py-1 rounded-full font-bold shadow-sm hover:scale-105 transition-transform">Voltar para Hoje</button>}
           </div>
         </div>
       </div>
@@ -436,11 +431,10 @@ export default function App() {
               <button
                 key={habit.id}
                 onClick={() => toggleHabit(habit.id)}
-                className={`w-full p-4 rounded-2xl flex items-center justify-between transition-all duration-200 border-2 group ${
-                  isDone 
-                    ? 'bg-white border-emerald-500 shadow-emerald-100 shadow-md' 
+                className={`w-full p-4 rounded-2xl flex items-center justify-between transition-all duration-200 border-2 group ${isDone
+                    ? 'bg-white border-emerald-500 shadow-emerald-100 shadow-md'
                     : 'bg-white border-transparent hover:border-slate-200 shadow-sm'
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-4">
                   <div className={`p-3 rounded-xl transition-colors ${isDone ? 'bg-emerald-100 text-emerald-600' : `${habit.bg} ${habit.color}`}`}>
@@ -451,9 +445,8 @@ export default function App() {
                     <div className="text-xs text-slate-400 font-medium">{habit.sub}</div>
                   </div>
                 </div>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${
-                  isDone ? 'bg-emerald-500 scale-110 rotate-0' : 'bg-slate-100 scale-100 -rotate-90'
-                }`}>
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${isDone ? 'bg-emerald-500 scale-110 rotate-0' : 'bg-slate-100 scale-100 -rotate-90'
+                  }`}>
                   {isDone ? <CheckCircle size={18} className="text-white" /> : <div className="w-3 h-3 rounded-full bg-slate-300" />}
                 </div>
               </button>
@@ -472,12 +465,12 @@ export default function App() {
       </div>
       {['segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado', 'domingo'].map(day => (
         <div key={day} className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-          <h3 className="font-bold text-emerald-700 capitalize mb-4 flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-emerald-500"/> {day}</h3>
+          <h3 className="font-bold text-emerald-700 capitalize mb-4 flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-emerald-500" /> {day}</h3>
           <div className="space-y-3">
             {['cafe', 'almoco', 'jantar'].map(meal => (
               <div key={meal} className="flex gap-3 items-start">
                 <span className="text-[10px] font-bold text-slate-400 uppercase w-12 pt-2.5">{meal === 'cafe' ? 'Manhã' : meal}</span>
-                <input value={menu[day][meal] || ''} onChange={(e) => handleMenuChange(day, meal, e.target.value)} placeholder="Planeje aqui..." className="flex-1 text-sm p-2 bg-slate-50 rounded-lg border-b-2 border-transparent focus:border-emerald-400 focus:bg-white outline-none transition-all"/>
+                <input value={menu[day][meal] || ''} onChange={(e) => handleMenuChange(day, meal, e.target.value)} placeholder="Planeje aqui..." className="flex-1 text-sm p-2 bg-slate-50 rounded-lg border-b-2 border-transparent focus:border-emerald-400 focus:bg-white outline-none transition-all" />
               </div>
             ))}
           </div>
@@ -492,7 +485,7 @@ export default function App() {
       let checks = 0;
       let walks = 0;
       Object.values(userData).forEach(day => {
-        checks += Object.values(day).filter(Boolean).length; // Conta apenas true
+        checks += Object.values(day).filter(Boolean).length;
         if (day.caminhada) walks++;
       });
       return { ...user, checks, walks };
@@ -548,9 +541,9 @@ export default function App() {
       )}
       <div className="fixed bottom-24 right-6 z-30">
         <button onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="bg-slate-900 text-white p-4 rounded-full shadow-2xl shadow-slate-900/50 hover:scale-110 active:scale-95 transition-all">
-          {isUploading ? <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin"/> : <Camera size={24} />}
+          {isUploading ? <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Camera size={24} />}
         </button>
-        <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handlePhotoUpload}/>
+        <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handlePhotoUpload} />
       </div>
     </div>
   );
@@ -558,7 +551,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900 mx-auto max-w-md relative shadow-2xl flex flex-col overflow-hidden">
       {notification && <Toast message={notification.msg} type={notification.type} onClose={() => setNotification(null)} />}
-      <CalendarModal isOpen={showCalendar} onClose={() => setShowCalendar(false)} history={allData[currentUser.id]?.history || {}} onSelectDate={(date) => setTodayKey(date)} currentSelectedDate={todayKey}/>
+      <CalendarModal isOpen={showCalendar} onClose={() => setShowCalendar(false)} history={allData[currentUser.id]?.history || {}} onSelectDate={(date) => setTodayKey(date)} currentSelectedDate={todayKey} />
       <div className="bg-white px-5 py-3 flex justify-between items-center sticky top-0 z-20 border-b border-slate-100/50 backdrop-blur-md bg-white/80">
         <div className="flex items-center gap-2"><span className={`text-2xl p-1 rounded-lg ${currentUser.color || 'bg-slate-100'}`}>{currentUser.avatar}</span><span className="font-bold text-slate-800 text-sm">Família Focada</span></div>
         <button onClick={() => setCurrentUser(null)} className="p-2 text-slate-400 hover:text-red-500 transition-colors"><LogOut size={18} /></button>
